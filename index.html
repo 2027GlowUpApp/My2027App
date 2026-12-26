@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My 2027</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My 2027">
+<meta name="claude:search" content="A pink and oxblood burn-book-style 2027 planner with cut-out letters, tape and notebook paper. Track a weekly goal, schedule, to-dos, habits, a journal and goals with progress bars.">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Shadows+Into+Light+Two&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS: change these colors to restyle everything ===== */
+:root{--pink:#f4b6c8;--paper:#fff3f4;--red:#4c0519;--ink:#2a070d;--accent:#4c0519;--line:#e7a9bb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pink:#2d040e;--paper:#3d0a17;--ink:#ffe1e8;--accent:#ff9db5;--line:#6b2737}}
+:root[data-theme="dark"]{--pink:#2d040e;--paper:#3d0a17;--ink:#ffe1e8;--accent:#ff9db5;--line:#6b2737}
+*{box-sizing:border-box}
+body{margin:0;font:20px/1.4 "Shadows Into Light Two","Comic Sans MS",cursive;color:var(--ink);background:var(--pink)}
+main{max-width:860px;margin:auto;padding:24px 16px 110px}
+h1,h2{font-family:"Permanent Marker",Impact,cursive;font-weight:400;margin:0 0 10px;color:var(--accent)}
+h2{display:inline-block;border-bottom:4px solid var(--accent);border-radius:0 0 60% 40%/0 0 9px 5px;transform:rotate(-2deg)} /* scribbled underline */
+header{text-align:center;margin-bottom:26px;font-size:22px}
+/* ransom-note title: each letter is its own cut-out */
+h1{font-size:46px;line-height:1.3}
+h1 b{display:inline-block;font-weight:400;padding:0 8px;margin:2px;background:#fff;color:#111;transform:rotate(-6deg);box-shadow:2px 3px 0 #0005}
+h1 b:nth-child(even){background:#4c0519;color:#fff;transform:rotate(5deg);font-family:Georgia,serif}
+h1 b:nth-child(3n){background:#f06292;color:#111;font-family:Impact,sans-serif;transform:rotate(2deg)}
+.grid{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+/* notebook paper */
+.card{background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px),var(--paper);padding:20px 16px;position:relative;box-shadow:4px 6px 0 #2a070d55;transform:rotate(-.7deg);border-radius:2px 14px 3px 9px}
+.card:nth-child(even){transform:rotate(.9deg);border-radius:12px 2px 10px 3px}
+.card::before{content:"";position:absolute;width:90px;height:24px;top:-13px;left:12%;background:#d9c7a5cc;transform:rotate(-7deg)} /* tape */
+.card:nth-child(even)::before{left:auto;right:8%;transform:rotate(6deg)}
+.wide{grid-column:1/-1;border:5px solid #4c0519}
+input,textarea,select,button{font:inherit;color:var(--ink);background:var(--paper);border:0;border-bottom:3px solid var(--accent);padding:6px 8px;max-width:100%}
+textarea{width:100%;min-height:128px;background:transparent;line-height:32px;padding-top:0}
+button{cursor:pointer;border:2px solid var(--accent);border-radius:48% 52% 45% 55%/55% 45% 55% 45%;min-width:40px}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row span{flex:1;min-width:100px}
+.done span{text-decoration:line-through wavy var(--accent)}
+input[type=checkbox]{width:20px;height:20px;accent-color:#4c0519}
+.bar{height:24px;border:3px solid var(--ink);border-radius:4px 12px 5px 10px;overflow:hidden;width:100%;background:var(--paper)}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(115deg,#4c0519 0 7px,#7a1230 7px 10px);transition:width .4s}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;background:#2a070d;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:#f4b6c8;color:#2a070d;border:0;border-radius:2px;font:16px "Permanent Marker",cursive;padding:6px 7px;transform:rotate(-2deg)}
+nav button:nth-child(even){transform:rotate(2deg)}
+nav button[aria-current=page]{background:#fff;color:#4c0519;text-decoration:underline wavy}
+@media(min-width:700px){nav{position:static;background:none;margin-bottom:30px;gap:10px}nav button{background:#4c0519;color:#fff;font-size:19px}main{padding-bottom:30px}}
+[hidden]{display:none!important}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-bottom:14px}
+.cal button{min-width:0;padding:6px 0;border-radius:4px}
+.cal .has{background:#4c0519;color:#fff}
+.cal .sel{outline:4px solid #f06292}
+.page{background:var(--paper);border:3px solid var(--accent);padding:14px;margin-top:12px;transform-origin:left;animation:flip .6s ease}
+@keyframes flip{from{transform:perspective(900px) rotateY(-90deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.page{animation:none}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.tiles button{padding:18px 6px;border-radius:3px 14px}
+.mood{display:flex;flex-wrap:wrap;gap:10px}
+.mood img{width:140px;padding:6px 6px 22px;background:#fff;box-shadow:3px 4px 0 #0004;transform:rotate(-3deg)}
+.mood img:nth-child(even){transform:rotate(3deg)}
+.tracker{display:grid;grid-template-columns:minmax(80px,1.6fr) repeat(7,1fr);gap:4px;align-items:center;text-align:center;font-size:17px;margin-bottom:18px}
+.tracker.week{grid-template-columns:repeat(7,1fr);max-width:360px}
+.sleep{display:grid;grid-template-columns:96px repeat(12,1fr);gap:2px;margin-bottom:4px;align-items:center;text-align:center;font-size:15px}
+button.sq{min-width:0;width:100%;aspect-ratio:1;max-width:44px;padding:0;border-radius:3px 6px 2px 5px;justify-self:center}
+.key{display:inline-block;width:14px;height:14px;border:1px solid var(--ink)}
+/* graph paper for the bullet journal */
+.page{background-image:linear-gradient(#e7a9bb55 1px,transparent 1px),linear-gradient(90deg,#e7a9bb55 1px,transparent 1px);background-size:20px 20px}
+.pick{display:inline-block;position:relative;cursor:pointer;border:2px dashed var(--accent);border-radius:8px;padding:6px 12px}
+.pick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.pick:focus-within{outline:3px solid #f06292}
+.mood img{width:90px}
+.mood div{position:relative}
+.mood div button,.cell>button{position:absolute;top:-6px;right:-6px;min-width:0;width:26px;height:26px;padding:0;line-height:1}
+#ninety{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.cell{position:relative;aspect-ratio:1}
+.cell .pick{width:100%;height:100%;padding:2px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.1}
+.cell img{width:100%;height:100%;object-fit:cover}
+@media(max-width:699px){nav{flex-wrap:wrap}nav button{font-size:13px;min-width:0}main{padding-bottom:140px}}
+#shelf{display:flex;justify-content:center;align-items:flex-end;gap:10px;height:270px;border-bottom:18px solid #5a2e1b;box-shadow:0 8px 6px -4px #0006;margin-bottom:20px}
+.spine{writing-mode:vertical-rl;width:66px;height:230px;border:0;border-radius:6px 6px 2px 2px;font:20px "Permanent Marker",cursive;color:#fff;background:#4c0519;box-shadow:inset 8px 0 0 #0004,inset 0 14px 0 #ffffff33,inset 0 -14px 0 #ffffff33;transition:transform .4s}
+.spine:nth-child(2){background:#c2487a;height:250px}
+.spine:nth-child(3){background:#2a070d;height:205px}
+.spine:hover,.spine:focus-visible{transform:translateY(-12px)}
+.spine.pulled{transform:translateY(-30px) scale(1.1) rotate(-8deg)}
+.index{border:2px solid var(--accent);background:var(--paper);padding:8px 12px;margin:10px 0;box-shadow:3px 3px 0 #0003}
+summary{cursor:pointer;font-weight:bold}
+.blur{filter:blur(6px)}
+button.on{background:#4c0519;color:#fff}
+.mood.gallery img{width:110px}
+.mood.art img{width:180px}
+.mood.art input{width:180px}
+.mood{margin:12px 0}
+</style>
+</head>
+<body>
+<!-- ===== HTML: the structure ===== -->
+<main>
+<header><h1 aria-label="My 2027"><b>M</b><b>y</b> <b>2</b><b>0</b><b>2</b><b>7</b></h1><div id="date"></div><small id="status"></small></header>
+<nav id="nav"></nav>
+
+<section id="Today" class="grid">
+ <div class="card wide"><h2>Mood board</h2><div id="board"></div></div>
+ <div class="card wide"><h2>Today’s one goal</h2>
+  <input id="week" placeholder="What matters most today?" style="width:100%">
+  <div class="row"><span id="wkText"></span><button id="wkLess" aria-label="Remove a step">−</button><button id="wkMore">+ step done</button></div>
+  <div class="bar"><i id="wkBar"></i></div></div>
+ <div class="card"><h2>Schedule</h2><div id="schedule"></div></div>
+ <div class="card"><h2>To-do</h2><div id="todos"></div></div>
+</section>
+
+<section id="Calendar" class="card" hidden>
+ <div class="row"><button id="mPrev" aria-label="Previous month">←</button><span><h2 id="mName"></h2></span><button id="mNext" aria-label="Next month">→</button></div>
+ <div class="cal" id="grid"></div>
+ <h2 id="pickName"></h2><div id="events"></div><p id="pickDiary"></p></section>
+<section id="Goals" class="card" hidden><h2>The big list</h2>
+ <div class="row"><input id="gName" placeholder="New goal"><select id="gTag"><option>Prettier</option><option>Richer</option><option>Smarter</option></select><label>Steps <input id="gSteps" type="number" min="1" value="5" style="width:70px"></label><button id="gAdd">Add goal</button></div>
+ <div id="goals"></div></section>
+<section id="90 Days" class="card" hidden><h2>90 days of making</h2><p id="made"></p><div id="ninety"></div></section>
+<section id="Journals" class="card" hidden><h2>Journals</h2>
+ <div id="shelf"><button class="spine" data-book="bullet">Bullet journal</button><button class="spine" data-book="diary">Diary</button><button class="spine" data-book="writing">Writing</button></div>
+ <div id="opened" hidden><button id="putBack">← Put it back on the shelf</button><div id="book"></div></div></section>
+<section id="My Life" class="card" hidden><h2>My Life</h2><div id="life"></div></section>
+<footer class="row" style="justify-content:center;margin-top:34px">
+ <button id="backup">Download backup</button>
+ <label class="pick">Restore backup<input id="restore" type="file" accept=".json" aria-label="Restore backup"></label>
+ <span id="backupNote" style="flex-basis:100%;text-align:center"></span>
+</footer>
+</main>
+
+<script type="module">
+/* ===== JavaScript: makes it work ===== */
+const $ = id => document.getElementById(id);
+const now = new Date();
+const day = now.toDateString();
+let data = {};
+try { data = JSON.parse(localStorage.getItem("my2027")) || {}; } catch (e) {}
+data.days ||= {}; data.weeks ||= {}; data.todos ||= []; data.goals ||= [];
+data.events ||= {}; data.lists ||= {}; data.writing ||= []; data.photos ||= [];
+
+/* ---- saving: a private online database, with a copy on this device ---- */
+const status = text => $("status").textContent = text;
+const within = p => Promise.race([p, new Promise((_, no) => setTimeout(no, 10000))]);
+const byMonth = section => section === "days" || section === "events";
+function chunks() {                       // split into small records, days and events by month
+  const out = {};
+  for (const [section, value] of Object.entries(data)) {
+    if (!byMonth(section)) { out[section] = { section, value }; continue; }
+    for (const [key, v] of Object.entries(value)) {
+      const d = new Date(key), name = section + "-" + d.getFullYear() + "-" + (d.getMonth() + 1);
+      (out[name] ||= { section, value: {} }).value[key] = v;
+    }
+  }
+  return out;
+}
+let db = null, assets = null, path = "", sent = {}, dirty = {}, timer, queue = Promise.resolve();
+try { dirty = JSON.parse(localStorage.getItem("my2027dirty")) || {}; } catch (e) {}
+const base = Object.fromEntries(Object.entries(chunks()).map(([n, c]) => [n, JSON.stringify(c.value)]));
+const keepDirty = () => { try { localStorage.setItem("my2027dirty", JSON.stringify(dirty)); } catch (e) {} };
+function save() {
+  let ok = true;
+  try { localStorage.setItem("my2027", JSON.stringify(data)); } catch (e) { ok = false; }
+  // note what changed right away, in case the tab closes before it uploads
+  const before = db ? sent : base;
+  for (const [n, c] of Object.entries(chunks())) if (JSON.stringify(c.value) !== before[n]) dirty[n] = 1;
+  keepDirty();
+  if (!db) return ok;
+  status("Saving…"); clearTimeout(timer); timer = setTimeout(push, 800);
+  return true;
+}
+function push() {
+  queue = queue.then(async () => {
+    for (const [name, c] of Object.entries(chunks())) {
+      const json = JSON.stringify(c.value);
+      if (json === sent[name]) { delete dirty[name]; keepDirty(); continue; }
+      if (json.includes("data:image")) continue;
+      dirty[name] = 1; keepDirty();
+      await db.doc(path + "/" + name).set({ name, section: c.section, json });
+      sent[name] = json;
+      if (JSON.stringify(chunks()[name].value) === json) delete dirty[name];
+      keepDirty();
+    }
+    status("Saved");
+  }).catch(() => status("Couldn’t save online. It’s kept on this device and will retry."));
+}
+// pictures go to file storage, and the database keeps only their address
+async function keep(url) {
+  if (!assets) return url;
+  const bytes = Uint8Array.from(atob(url.split(",")[1]), ch => ch.charCodeAt(0));
+  return "/_blob/" + (await assets.upload(new Blob([bytes], { type: "image/jpeg" }))).id;
+}
+async function walk(obj, change) {
+  for (const k in obj) {
+    if (typeof obj[k] === "string") obj[k] = await change(obj[k]);
+    else if (obj[k] && typeof obj[k] === "object") await walk(obj[k], change);
+  }
+}
+const upload = v => v.startsWith("data:image") ? keep(v) : v;
+async function connect() {
+  const [store, user, files] = await within(Promise.all([claude.use("db"), claude.use("user"), claude.use("assets")]));
+  if (!store || !user) throw new Error("signed out");
+  const where = "data/users/" + await user.id();
+  const snap = await within(store.collection(where).get());
+  if (snap.metadata?.fromCache) throw new Error("offline");
+  for (const doc of snap.docs) {
+    const { name, section, json } = doc.data();
+    sent[name] = json;
+    if (dirty[name]) continue;            // unsaved changes on this device win
+    const value = JSON.parse(json);
+    data[section] = byMonth(section) ? { ...data[section], ...value } : value;
+  }
+  db = store; path = where; assets = files;
+}
+document.querySelector("main").inert = true;
+if (window.claude) try {
+  await connect();
+  await walk(data, upload);
+  status("Saved"); save();
+} catch (e) { status("Not connected. Saving on this device only."); }
+document.querySelector("main").inert = false;
+// coming back later: reload so changes from your other device show up
+let left = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { left = Date.now(); if (db) push(); }
+  else if (left && Date.now() - left > 60000 && !Object.keys(dirty).length) location.reload();
+});
+const dayData = key => data.days[key] ||= { habits: [], journal: "" };
+const today = dayData(day);
+// move anything typed into the first version's schedule onto the calendar
+if (today.schedule?.length && !data.events[day]) data.events[day] = today.schedule;
+delete today.schedule;
+// calendar and Today share this one list, so they always match
+const eventsFor = key => data.events[key] ||= [];
+const nice = d => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+function el(tag, props = {}) { return Object.assign(document.createElement(tag), props); }
+function button(text, run) { return el("button", { textContent: text, onclick: run }); }
+function writeBox(value, hint, onType) {
+  const t = el("textarea", { placeholder: hint, ariaLabel: hint });
+  t.value = value || "";
+  t.oninput = () => { onType(t.value); save(); };
+  return t;
+}
+
+// a checklist with an "add" box
+function list(box, items, hint, changed = () => {}) {
+  box.textContent = "";
+  const redo = () => { save(); list(box, items, hint, changed); changed(); };
+  items.forEach((item, i) => {
+    const row = el("div", { className: "row" + (item.done ? " done" : "") });
+    const check = el("input", { type: "checkbox", checked: item.done, ariaLabel: item.text });
+    check.onchange = () => { item.done = check.checked; redo(); };
+    const del = button("×", () => { items.splice(i, 1); redo(); });
+    del.ariaLabel = "Delete " + item.text;
+    row.append(check, el("span", { textContent: item.text }), del);
+    box.append(row);
+  });
+  const input = el("input", { placeholder: hint });
+  const add = () => {
+    if (!input.value.trim()) return;
+    items.push({ text: input.value.trim() }); redo();
+    box.querySelector("input:not([type])").focus();
+  };
+  input.onkeydown = e => { if (e.key === "Enter") add(); };
+  const row = el("div", { className: "row" }); row.append(input, button("Add", add)); box.append(row);
+}
+
+/* ---- Today ---- */
+data.habitList ||= { next: 5, list: ["Drink water", "Move my body", "Read", "Make something", "Debate prep"].map((name, id) => ({ id, name })) };
+let editingHabits = false;
+function habitEditor(redraw) {
+  const d = el("details", { open: editingHabits });
+  d.ontoggle = () => editingHabits = d.open;
+  d.append(el("summary", { textContent: "Edit habits" }));
+  data.habitList.list.forEach((habit, i) => {
+    const t = el("input", { value: habit.name, ariaLabel: "Habit name" });
+    t.onchange = () => { habit.name = t.value.trim() || habit.name; redraw(); };
+    const row = el("div", { className: "row" });
+    row.append(t, remover(() => { data.habitList.list.splice(i, 1); redraw(); }));
+    d.append(row);
+  });
+  const name = el("input", { placeholder: "New habit", ariaLabel: "New habit" });
+  const add = () => {
+    if (!name.value.trim()) return name.focus();
+    data.habitList.list.push({ id: data.habitList.next++, name: name.value.trim() }); redraw();
+  };
+  name.onkeydown = e => { if (e.key === "Enter") add(); };
+  const row = el("div", { className: "row" }); row.append(name, button("Add habit", add)); d.append(row);
+  return d;
+}
+today.done ||= 0;
+function showGoal() {
+  $("wkBar").style.width = today.done * 20 + "%";
+  $("wkText").textContent = today.done * 20 + "% there";
+}
+$("week").value = today.goal || "";
+$("week").oninput = e => { today.goal = e.target.value; save(); };
+$("wkMore").onclick = () => { today.done = Math.min(5, today.done + 1); save(); showGoal(); };
+$("wkLess").onclick = () => { today.done = Math.max(0, today.done - 1); save(); showGoal(); };
+function showToday() {
+  drawBoard();
+  list($("schedule"), eventsFor(day), "4pm rehearsal");
+}
+
+/* ---- Calendar ---- */
+let picked = now.getFullYear() < 2027 ? new Date(2027, 0, 1) : new Date(now);
+function drawCalendar() {
+  const y = picked.getFullYear(), m = picked.getMonth();
+  $("mName").textContent = picked.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const grid = $("grid"); grid.textContent = "";
+  ["S", "M", "T", "W", "T", "F", "S"].forEach(d => grid.append(el("b", { textContent: d })));
+  for (let i = 0; i < new Date(y, m, 1).getDay(); i++) grid.append(el("span"));
+  for (let n = 1; n <= new Date(y, m + 1, 0).getDate(); n++) {
+    const date = new Date(y, m, n), key = date.toDateString();
+    const b = button(n, () => { picked = date; drawCalendar(); });
+    b.className = (data.events[key]?.length ? "has " : "") + (key === picked.toDateString() ? "sel" : "");
+    grid.append(b);
+  }
+  const key = picked.toDateString();
+  $("pickName").textContent = nice(picked);
+  list($("events"), eventsFor(key), "Add to this day", drawCalendar);
+  $("pickDiary").textContent = data.days[key]?.journal ? "Diary: " + data.days[key].journal : "";
+}
+// month buttons run from December 2026 to December 2027
+function moveMonth(step) {
+  const next = new Date(picked.getFullYear(), picked.getMonth() + step, 1);
+  if (next >= new Date(2026, 11, 1) && next < new Date(2028, 0, 1)) { picked = next; drawCalendar(); }
+}
+$("mPrev").onclick = () => moveMonth(-1);
+$("mNext").onclick = () => moveMonth(1);
+
+/* ---- Journals ---- */
+const start = new Date(2026, 11, 21);                  // a Monday
+const daysIn = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
+let page = Math.floor(daysIn / 7) * 2;                 // tracker page, then recap, each week
+let diaryDate = new Date(now), piece = 0;
+const moods = [["", "none"], ["#4c0519", "iconic"], ["#f06292", "happy"], ["#f9dc8b", "fine"], ["#a8bd9a", "tired"], ["#a9c6e8", "sad"], ["#c3aee0", "stressed"]];
+function square(label, color, run) {
+  const b = button("", run);
+  b.className = "sq"; b.ariaLabel = label; b.title = label; b.style.background = color;
+  return b;
+}
+function bulletPage(box) {
+  const w = Math.floor(page / 2);
+  const dates = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(2026, 11, 21 + w * 7 + i));
+  const infos = dates.map(d => dayData(d.toDateString()));
+  const short = d => d.toLocaleDateString("en-US", { weekday: "short", day: "numeric" });
+  const redraw = () => { save(); openBook("bullet"); $("book").firstChild.style.animation = "none"; };
+  const sheet = el("div", { className: "page" });
+  const title = text => sheet.append(el("h2", { textContent: text }), el("br"));
+  if (page % 2) {
+    const r = data.weeks["recap" + w] ||= {};
+    title("Weekly recap"); sheet.append(el("p", { textContent: "Week ending " + nice(dates[6]) }));
+    [["good", "What went well?"], ["bad", "What didn’t?"], ["next", "What will I try next week?"]].forEach(([k, q]) =>
+      sheet.append(el("p", { textContent: q }), writeBox(r[k], q, v => r[k] = v)));
+  } else {
+    title("Habits");
+    const table = el("div", { className: "tracker" });
+    table.append(el("span"), ..."MTWTFSS".split("").map(t => el("b", { textContent: t })));
+    data.habitList.list.forEach(({ id: h, name }) => {
+      table.append(el("span", { textContent: name }));
+      infos.forEach((info, i) => {
+        const b = square(name + ", " + short(dates[i]), info.habits[h] ? "#4c0519" : "", () => { info.habits[h] = !info.habits[h]; redraw(); });
+        b.ariaPressed = !!info.habits[h];
+        table.append(b);
+      });
+    });
+    sheet.append(table, habitEditor(redraw));
+    title("Mood");
+    const moodRow = el("div", { className: "tracker week" });
+    moodRow.append(..."MTWTFSS".split("").map(t => el("b", { textContent: t })));
+    infos.forEach((info, i) => {
+      const n = Math.max(0, moods.findIndex(m => m[1] === (info.mood || "").toLowerCase()));
+      moodRow.append(square(short(dates[i]) + " mood: " + moods[n][1], moods[n][0], () => { info.mood = moods[(n + 1) % moods.length][1]; redraw(); }));
+    });
+    const key = el("p");
+    moods.slice(1).forEach(([color, name]) => {
+      const dot = el("i", { className: "key" }); dot.style.background = color;
+      key.append(dot, " " + name + "  ");
+    });
+    sheet.append(moodRow, key);
+    title("Sleep");
+    const hours = ["9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8"];
+    const names = ["9 PM", "10 PM", "11 PM", "12 AM", "1 AM", "2 AM", "3 AM", "4 AM", "5 AM", "6 AM", "7 AM", "8 AM", "9 AM"];
+    const heading = el("div", { className: "sleep" });
+    heading.append(el("span"), ...hours.map(h => el("small", { textContent: h })));
+    sheet.append(heading);
+    infos.forEach((info, i) => {
+      const row = el("div", { className: "sleep" });
+      const total = (info.slept || []).filter(Boolean).length;
+      row.append(el("span", { textContent: short(dates[i]) + (total ? " (" + total + "h)" : "") }));
+      hours.forEach((_, h) => {
+        const b = square(names[h] + " to " + names[h + 1] + ", " + short(dates[i]), info.slept?.[h] ? "#f06292" : "", () => {
+          info.slept ||= Array(12).fill(false); info.slept[h] = !info.slept[h]; redraw();
+        });
+        b.ariaPressed = !!info.slept?.[h];
+        row.append(b);
+      });
+      sheet.append(row);
+    });
+    title("Little moments");
+    infos.forEach((info, i) => {
+      const t = el("input", { value: info.bullets || "", ariaLabel: "Moment from " + short(dates[i]) });
+      t.style.flex = "1";
+      t.oninput = () => { info.bullets = t.value; save(); };
+      const row = el("div", { className: "row" }); row.append(el("b", { textContent: short(dates[i]) }), t); sheet.append(row);
+    });
+  }
+  const nav = el("div", { className: "row" });
+  nav.append(button("← Flip back", () => { page = Math.max(0, page - 1); openBook("bullet"); }),
+    button("Flip →", () => { page++; openBook("bullet"); }));
+  box.append(sheet, nav);
+}
+function openBook(name) {
+  const box = $("book"); box.textContent = "";
+  if (name === "bullet") return bulletPage(box);
+  if (name === "diary") {
+    const info = dayData(diaryDate.toDateString());
+    const move = n => { diaryDate.setDate(diaryDate.getDate() + n); openBook("diary"); };
+    const nav = el("div", { className: "row" });
+    nav.append(button("←", () => move(-1)), el("span", { textContent: nice(diaryDate) }), button("→", () => move(1)));
+    box.append(nav, writeBox(info.journal, "Dear diary…", v => info.journal = v));
+    pictures(box, info, 500);
+    return;
+  }
+  const pick = el("select", { ariaLabel: "Choose a piece" });
+  data.writing.forEach((p, i) => pick.append(el("option", { value: i, textContent: p.title || "Untitled " + (i + 1) })));
+  pick.value = piece;
+  pick.onchange = () => { piece = +pick.value; openBook("writing"); };
+  const top = el("div", { className: "row" });
+  top.append(pick, button("New piece", () => { data.writing.push({ title: "", text: "" }); piece = data.writing.length - 1; save(); openBook("writing"); }));
+  box.append(top);
+  const p = data.writing[piece];
+  if (!p) return;
+  const title = el("input", { value: p.title, placeholder: "Title" });
+  title.oninput = () => { p.title = title.value; pick.options[piece].textContent = p.title; save(); };
+  box.append(title, writeBox(p.text, "Start writing", v => p.text = v));
+  pictures(box, p, 500);
+  box.append(remover(() => { data.writing.splice(piece, 1); piece = 0; save(); openBook("writing"); }));
+}
+function showShelf() {
+  $("shelf").hidden = false; $("opened").hidden = true;
+  document.querySelectorAll(".spine").forEach(b => b.classList.remove("pulled"));
+}
+function takeBook(name) { $("shelf").hidden = true; $("opened").hidden = false; openBook(name); }
+document.querySelectorAll(".spine").forEach(b => b.onclick = () => {
+  b.classList.add("pulled");                            // slide it off the shelf, then open
+  setTimeout(() => takeBook(b.dataset.book), 400);
+});
+$("putBack").onclick = showShelf;
+
+/* ---- My Life: add or rename cards here ---- */
+const cards = ["TBR", "Topics to learn", "Recipe ideas", "Workout plans", "Sewing ideas", "Debate prep", "Art", "School or work", "Home and chores"];
+function showLife() {
+  const box = $("life"); box.textContent = "";
+  box.className = "tiles";
+  cards.forEach(name => box.append(button(name, () => openCard(name))));
+}
+data.extra ||= {};
+const store = (name, empty) => data.extra[name] ||= empty;
+const field = (hint, type) => el("input", { placeholder: hint, ariaLabel: hint, ...(type && { type }) });
+// delete buttons ask for a second tap
+function remover(run) {
+  const b = button("Delete", () => { if (b.textContent === "Delete") b.textContent = "Tap again to delete"; else run(); });
+  return b;
+}
+function choose(options, value, onPick, label) {
+  const sel = el("select", { ariaLabel: label });
+  options.forEach(o => sel.append(el("option", { textContent: o })));
+  sel.value = value;
+  sel.onchange = () => onPick(sel.value);
+  return sel;
+}
+// recipe, sewing and script cards: click a title to open it
+function cardBox(box, name, titleHint, parts, statuses) {
+  const items = store(name, []), title = field(titleHint);
+  const add = () => { if (!title.value.trim()) return title.focus(); items.push({ title: title.value.trim() }); save(); openCard(name); };
+  const row = el("div", { className: "row" }); row.append(title, button("Add card", add)); box.append(row);
+  items.forEach((item, i) => {
+    const d = el("details", { className: "index" });
+    d.append(el("summary", { textContent: item.title + (item.status ? " (" + item.status + ")" : "") }));
+    if (statuses) d.append(choose(statuses, item.status || statuses[0], v => { item.status = v; save(); }, "Progress"));
+    parts.forEach(part => {
+      const body = writeBox(item[part], part, v => item[part] = v);
+      d.append(el("p", { textContent: part }), body);
+    });
+    if (name === "Sewing ideas") pictures(d, item, 500);
+    d.append(remover(() => { items.splice(i, 1); save(); openCard(name); }));
+    box.append(d);
+  });
+}
+// meals and workouts: one box per weekday
+function weekPlan(box, name, hint) {
+  const plan = store(name, {});
+  ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].forEach(d =>
+    box.append(el("p", { textContent: d }), writeBox(plan[d], hint, v => plan[d] = v)));
+}
+let topic = 0;
+function debate(box) {
+  const topics = store("Debate prep", []), name = field("New topic");
+  const row = el("div", { className: "row" });
+  row.append(name, button("Add topic", () => {
+    if (!name.value.trim()) return name.focus();
+    topics.push({ name: name.value.trim() }); topic = topics.length - 1; save(); openCard("Debate prep");
+  }));
+  const tabs = el("div", { className: "row" });
+  topics.forEach((t, i) => {
+    const b = button(t.name, () => { topic = i; openCard("Debate prep"); });
+    if (i === topic) b.className = "on";
+    tabs.append(b);
+  });
+  box.append(row, tabs);
+  const t = topics[topic];
+  if (!t) return;
+  ["For", "Against", "Evidence and sources", "Rebuttals"].forEach(k =>
+    box.append(el("p", { textContent: k }), writeBox(t[k], k, v => t[k] = v)));
+  pictures(box, t, 600);
+  box.append(remover(() => { topics.splice(topic, 1); topic = 0; save(); openCard("Debate prep"); }));
+}
+function school(box) {
+  const items = store("School or work", []), what = field("Assignment or task"), due = field("Due date", "date");
+  const row = el("div", { className: "row" });
+  row.append(what, due, button("Add", () => {
+    if (!what.value.trim()) return what.focus();
+    items.push({ what: what.value.trim(), due: due.value }); items.sort((a, b) => (a.due || "9").localeCompare(b.due || "9")); save(); openCard("School or work");
+  }));
+  box.append(row);
+  const midnight = new Date(new Date().toDateString());
+  items.forEach((item, i) => {
+    let when = "no due date";
+    if (item.due) {
+      const n = Math.round((new Date(item.due + "T00:00") - midnight) / 864e5);
+      when = n < 0 ? "overdue" : n === 0 ? "due today" : n === 1 ? "due tomorrow" : n + " days left";
+    }
+    const line = el("div", { className: "row index" });
+    line.append(el("span", { textContent: item.what + ": " + when }), button("Done", () => { items.splice(i, 1); save(); openCard("School or work"); }));
+    box.append(line);
+  });
+}
+function chores(box) {
+  const items = store("Home and chores", []), name = field("New chore");
+  const row = el("div", { className: "row" });
+  row.append(name, button("Add", () => {
+    if (!name.value.trim()) return name.focus();
+    items.push({ name: name.value.trim() }); save(); openCard("Home and chores");
+  }));
+  box.append(row);
+  items.forEach((c, i) => {
+    const check = el("input", { type: "checkbox", checked: !!c.done });
+    check.onchange = () => { c.done = check.checked; save(); openCard("Home and chores"); };
+    const label = el("label", { className: "row" + (c.done ? " done" : "") });
+    label.style.flex = "1"; label.append(check, el("span", { textContent: c.name }));
+    const line = el("div", { className: "row" });
+    line.append(label, remover(() => { items.splice(i, 1); save(); openCard("Home and chores"); }));
+    box.append(line);
+  });
+  box.append(button("Uncheck all for a new week", () => { items.forEach(c => c.done = false); save(); openCard("Home and chores"); }));
+}
+const layouts = {
+  "Recipe ideas": b => cardBox(b, "Recipe ideas", "Recipe name", ["Ingredients", "Instructions"]),
+  "Sewing ideas": b => cardBox(b, "Sewing ideas", "Project name", ["Fabric and supplies", "Measurements and steps"], ["Idea", "Cutting", "Sewing", "Finished"]),
+  "Workout plans": b => weekPlan(b, "Workout plans", "Plan or rest day"),
+  "Art": b => pictures(b, store("My art", {}), 700, true),
+  "Debate prep": debate, "School or work": school, "Home and chores": chores
+};
+function openCard(name) {
+  const box = $("life"); box.textContent = ""; box.className = "";
+  box.append(button("← All cards", showLife), el("h2", { textContent: " " + name }), el("br"));
+  if (!layouts[name]) return list(box.appendChild(el("div")), data.lists[name] ||= [], "Add something");
+  layouts[name](box);
+  // anything typed into the old simple list stays visible
+  const old = data.lists[name];
+  if (old?.length && name !== "Art" && name !== "Exercise ideas") {
+    box.append(el("p", { textContent: "From your earlier list:" }));
+    list(box.appendChild(el("div")), old, "Add a note");
+  }
+}
+
+// shrinks a picture so it fits in storage
+async function shrink(file, size) {
+  const img = await createImageBitmap(file);
+  const c = el("canvas"), k = Math.min(1, size / Math.max(img.width, img.height));
+  c.width = img.width * k; c.height = img.height * k;
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .7);
+}
+// a "choose file" button without the "no file selected" text
+function picker(text, label, onFile) {
+  const wrap = el("label", { className: "pick" });
+  const input = el("input", { type: "file", accept: "image/*", ariaLabel: label });
+  input.onchange = () => { if (input.files[0]) onFile(input.files[0]); };
+  wrap.append(text, input);
+  return wrap;
+}
+// an "add a picture" area for any entry; art also gets captions
+function pictures(box, owner, size, captions) {
+  const holder = el("div");
+  const draw = () => {
+    holder.textContent = "";
+    const note = el("p"), wall = el("div", { className: "mood gallery" + (captions ? " art" : "") });
+    holder.append(picker("+ Add a picture", "Add a picture", async file => {
+      try {
+        (owner.pics ||= []).push(await keep(await shrink(file, size)));
+        if (!save()) { owner.pics.pop(); note.textContent = full; return; }
+        draw();
+      } catch (e) { note.textContent = unreadable; }
+    }), note, wall);
+    (owner.pics || []).forEach((src, i) => {
+      const fig = el("div");
+      fig.append(el("img", { src, alt: owner.titles?.[i] || "Added picture" }));
+      if (captions) {
+        const t = el("input", { value: owner.titles?.[i] || "", placeholder: "Title", ariaLabel: "Title of this piece" });
+        t.oninput = () => { (owner.titles ||= [])[i] = t.value; save(); };
+        fig.append(el("br"), t);
+      }
+      const del = button("×", () => {
+        if (del.textContent === "×") { del.textContent = "?"; del.title = "Tap again to remove"; return; }
+        owner.pics.splice(i, 1); owner.titles?.splice(i, 1); save(); draw();
+      });
+      del.ariaLabel = "Remove picture (tap twice)";
+      fig.append(del);
+      wall.append(fig);
+    });
+  };
+  draw(); box.append(holder);
+}
+const full = "No room left. Remove a picture and try again.";
+const unreadable = "That picture couldn’t be added. Try again with a JPG or PNG.";
+function drawBoard() {
+  const box = $("board"); box.textContent = "";
+  const note = el("p"), wall = el("div", { className: "mood" });
+  const add = picker("+ Add a picture", "Add a mood board picture", async file => {
+    try {
+      data.photos.push(await keep(await shrink(file, 320)));
+      if (!save()) { data.photos.pop(); note.textContent = full; return; }
+      drawBoard();
+    } catch (e) { note.textContent = unreadable; }
+  });
+  data.photos.forEach((src, i) => {
+    const fig = el("div");
+    const del = button("×", () => { data.photos.splice(i, 1); save(); drawBoard(); });
+    del.ariaLabel = "Remove picture";
+    fig.append(el("img", { src, alt: "Mood board picture" }), del);
+    wall.append(fig);
+  });
+  box.append(add, note, wall);
+}
+
+/* ---- 90 days of making ---- */
+data.making ||= {};
+function drawMaking() {
+  const grid = $("ninety"); grid.textContent = "";
+  $("made").textContent = Object.keys(data.making).length + " of 90 filled";
+  for (let n = 1; n <= 90; n++) {
+    const cell = el("div", { className: "cell" });
+    const add = picker(data.making[n] ? "" : "Day " + n + " choose file", "Picture for day " + n, async file => {
+      const old = data.making[n];
+      try {
+        data.making[n] = await keep(await shrink(file, 220));
+        if (!save()) { if (old) data.making[n] = old; else delete data.making[n]; $("made").textContent = full; return; }
+        drawMaking();
+      } catch (e) { $("made").textContent = unreadable; }
+    });
+    if (data.making[n]) {
+      add.append(el("img", { src: data.making[n], alt: "Day " + n }));
+      const del = button("×", () => { delete data.making[n]; save(); drawMaking(); });
+      del.ariaLabel = "Remove day " + n;
+      cell.append(add, del);
+    } else cell.append(add);
+    grid.append(cell);
+  }
+}
+
+/* ---- Goals ---- */
+function showGoals() {
+  $("goals").textContent = "";
+  data.goals.forEach((g, i) => {
+    const box = el("div", { style: "margin-top:18px" });
+    const top = el("div", { className: "row" });
+    const less = el("button", { textContent: "−" }), more = el("button", { textContent: "+" }), del = el("button", { textContent: "×", ariaLabel: "Delete goal" });
+    less.onclick = () => { g.done = Math.max(0, g.done - 1); save(); showGoals(); };
+    more.onclick = () => { g.done = Math.min(g.steps, g.done + 1); save(); showGoals(); };
+    del.onclick = () => { data.goals.splice(i, 1); save(); showGoals(); };
+    top.append(el("span", { textContent: `${g.name} (${g.tag}) ${g.done}/${g.steps}` }), less, more, del);
+    const bar = el("div", { className: "bar" });
+    bar.append(el("i", { style: `width:${g.done / g.steps * 100}%` }));
+    box.append(top, bar); $("goals").append(box);
+  });
+}
+$("gAdd").onclick = () => {
+  const name = $("gName").value.trim();
+  if (!name) return $("gName").focus();
+  data.goals.push({ name, tag: $("gTag").value, steps: Math.max(1, +$("gSteps").value || 1), done: 0 });
+  $("gName").value = ""; save(); showGoals();
+};
+
+/* ---- the five buttons ---- */
+const pages = ["Today", "Calendar", "Goals", "90 Days", "Journals", "My Life"];
+function show(name) {
+  pages.forEach(p => $(p).hidden = p !== name);
+  [...$("nav").children].forEach(b => b.setAttribute("aria-current", b.textContent === name ? "page" : "false"));
+  if (name === "Today") showToday();
+  if (name === "Calendar") drawCalendar();
+  if (name === "My Life") showLife();
+  if (name === "Journals") showShelf();
+  if (name === "90 Days") drawMaking();
+}
+pages.forEach(p => $("nav").append(button(p, () => show(p))));
+$("date").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+setInterval(() => { if (new Date().toDateString() !== day) location.reload(); }, 60000); // new day, fresh page
+list($("todos"), data.todos, "Add a to-do");
+showGoal(); showGoals(); openBook("bullet"); show("Today");
+
+/* ---- backup and restore ---- */
+const backupNote = text => $("backupNote").textContent = text;
+// put the picture itself into the backup, not just its online address
+async function embed(url) {
+  if (!url.startsWith("/_blob/")) return url;
+  const img = new Image(); img.src = url; await img.decode();
+  const c = el("canvas", { width: img.width, height: img.height });
+  c.getContext("2d").drawImage(img, 0, 0);
+  return c.toDataURL("image/jpeg", .8);
+}
+$("backup").onclick = async () => {
+  backupNote("Packing your backup…");
+  try {
+    const copy = JSON.parse(JSON.stringify(data));
+    await walk(copy, embed);
+    const text = JSON.stringify(copy), filename = "my-2027-backup-" + new Date().toLocaleDateString("en-CA") + ".json";
+    if (window.claude) {
+      const downloads = await claude.use("downloads");
+      if (!downloads) throw new Error("unavailable");
+      await downloads.save({ filename, data: text });
+    } else {
+      el("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: filename }).click();
+    }
+    backupNote("Backup made. Look in your Downloads folder.");
+  } catch (e) { backupNote("The backup wasn’t saved. Try again."); }
+};
+$("restore").onchange = async () => {
+  const file = $("restore").files[0];
+  $("restore").value = "";
+  if (!file) return;
+  let copy;
+  try { copy = JSON.parse(await file.text()); } catch (e) {}
+  if (!copy?.days || !copy?.goals) return backupNote("That isn’t a planner backup. Pick a my-2027-backup file.");
+  // ask first, inside the page
+  backupNote("This replaces everything in your planner. ");
+  $("backupNote").append(button("Yes, restore it", async () => {
+    backupNote("Restoring…");
+    try {
+      await walk(copy, upload);
+      data = copy;
+      localStorage.setItem("my2027", JSON.stringify(data));
+      const now_ = chunks();
+      if (db) {
+        for (const name of Object.keys(sent)) if (!now_[name]) await db.doc(path + "/" + name).delete();
+        sent = {};
+      }
+      for (const name in now_) dirty[name] = 1;
+      keepDirty();
+      if (db) { push(); await queue; }
+      location.reload();
+    } catch (e) { backupNote("Restore didn’t finish. Choose the backup file again."); }
+  }));
+};
+</script>
+</body>
+</html>
