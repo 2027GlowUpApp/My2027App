@@ -103,7 +103,7 @@ button.on{background:#4c0519;color:#fff}
  <div class="card wide"><h2>Mood board</h2><div id="board"></div></div>
  <div class="card wide"><h2>Today’s one goal</h2>
   <input id="week" placeholder="What matters most today?" style="width:100%">
-  <div class="row"><span id="wkText"></span><button id="wkLess" aria-label="Remove a step">−</button><button id="wkMore">+ step done</button></div>
+  <div class="row"><span id="wkText"></span><button id="wkLess" aria-label="Remove a step">−</button><button id="wkMore">+ step done</button><label>Steps <input id="wkSteps" type="number" min="1" max="50" style="width:70px"></label></div>
   <div class="bar"><i id="wkBar"></i></div></div>
  <div class="card"><h2>Schedule</h2><div id="schedule"></div></div>
  <div class="card"><h2>To-do</h2><div id="todos"></div></div>
@@ -248,7 +248,7 @@ function list(box, items, hint, changed = () => {}) {
   items.forEach((item, i) => {
     const row = el("div", { className: "row" + (item.done ? " done" : "") });
     const check = el("input", { type: "checkbox", checked: item.done, ariaLabel: item.text });
-    check.onchange = () => { item.done = check.checked; redo(); };
+    check.onchange = () => { item.done = check.checked; item.doneOn = item.done ? day : ""; redo(); };
     const del = button("×", () => { items.splice(i, 1); redo(); });
     del.ariaLabel = "Delete " + item.text;
     row.append(check, el("span", { textContent: item.text }), del);
@@ -287,16 +287,34 @@ function habitEditor(redraw) {
   const row = el("div", { className: "row" }); row.append(name, button("Add habit", add)); d.append(row);
   return d;
 }
-today.done ||= 0;
+today.done ||= 0; today.steps ||= 5;
 function showGoal() {
-  $("wkBar").style.width = today.done * 20 + "%";
-  $("wkText").textContent = today.done * 20 + "% there";
+  const pct = Math.round(today.done / today.steps * 100);
+  $("wkBar").style.width = pct + "%";
+  $("wkText").textContent = pct + "% there";
+  $("wkSteps").value = today.steps;
 }
+$("wkSteps").onchange = e => {
+  today.steps = Math.min(50, Math.max(1, Math.round(+e.target.value) || 1));
+  today.done = Math.min(today.done, today.steps); save(); showGoal();
+};
 $("week").value = today.goal || "";
 $("week").oninput = e => { today.goal = e.target.value; save(); };
-$("wkMore").onclick = () => { today.done = Math.min(5, today.done + 1); save(); showGoal(); };
+$("wkMore").onclick = () => { today.done = Math.min(today.steps, today.done + 1); save(); showGoal(); };
 $("wkLess").onclick = () => { today.done = Math.max(0, today.done - 1); save(); showGoal(); };
+function showTodos() {
+  const box = $("todos"); box.textContent = "";
+  // from My Life: everything unfinished, plus what was crossed off today
+  (data.lists["To-do list"] || []).filter(i => !i.done || i.doneOn === day).forEach(item => {
+    const check = el("input", { type: "checkbox", checked: !!item.done });
+    check.onchange = () => { item.done = check.checked; item.doneOn = item.done ? day : ""; save(); showTodos(); };
+    const row = el("label", { className: "row" + (item.done ? " done" : "") });
+    row.append(check, el("span", { textContent: item.text })); box.append(row);
+  });
+  list(box.appendChild(el("div")), data.todos, "Add a to-do");   // today's own tasks stay here
+}
 function showToday() {
+  showTodos();
   drawBoard();
   list($("schedule"), eventsFor(day), "4pm rehearsal");
 }
@@ -449,7 +467,7 @@ document.querySelectorAll(".spine").forEach(b => b.onclick = () => {
 $("putBack").onclick = showShelf;
 
 /* ---- My Life: add or rename cards here ---- */
-const cards = ["TBR", "Topics to learn", "Recipe ideas", "Workout plans", "Sewing ideas", "Debate prep", "Art", "School or work", "Home and chores"];
+const cards = ["To-do list", "TBR", "Topics to learn", "Recipe ideas", "Workout plans", "Sewing ideas", "Debate", "Art"];
 function showLife() {
   const box = $("life"); box.textContent = "";
   box.className = "tiles";
@@ -494,73 +512,40 @@ function weekPlan(box, name, hint) {
   ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].forEach(d =>
     box.append(el("p", { textContent: d }), writeBox(plan[d], hint, v => plan[d] = v)));
 }
-let topic = 0;
+let topic = 0, prepOpen = false;
 function debate(box) {
-  const topics = store("Debate prep", []), name = field("New topic");
-  const row = el("div", { className: "row" });
+  const memories = store("Debate memories", {}), topics = store("Debate prep", []);
+  // pictures that were on a topic move up to the card
+  topics.forEach(t => { if (t.pics?.length) { (memories.pics ||= []).push(...t.pics); delete t.pics; save(); } });
+  box.append(el("p", { textContent: "Tournament memories" }));
+  pictures(box, memories, 600, true);
+  const prep = el("details", { open: prepOpen });
+  prep.ontoggle = () => prepOpen = prep.open;
+  const name = field("New topic"), row = el("div", { className: "row" }), tabs = el("div", { className: "row" });
   row.append(name, button("Add topic", () => {
     if (!name.value.trim()) return name.focus();
-    topics.push({ name: name.value.trim() }); topic = topics.length - 1; save(); openCard("Debate prep");
+    topics.push({ name: name.value.trim() }); topic = topics.length - 1; save(); openCard("Debate");
   }));
-  const tabs = el("div", { className: "row" });
   topics.forEach((t, i) => {
-    const b = button(t.name, () => { topic = i; openCard("Debate prep"); });
+    const b = button(t.name, () => { topic = i; openCard("Debate"); });
     if (i === topic) b.className = "on";
     tabs.append(b);
   });
-  box.append(row, tabs);
+  prep.append(el("summary", { textContent: "Prep" }), row, tabs);
   const t = topics[topic];
-  if (!t) return;
-  ["For", "Against", "Evidence and sources", "Rebuttals"].forEach(k =>
-    box.append(el("p", { textContent: k }), writeBox(t[k], k, v => t[k] = v)));
-  pictures(box, t, 600);
-  box.append(remover(() => { topics.splice(topic, 1); topic = 0; save(); openCard("Debate prep"); }));
-}
-function school(box) {
-  const items = store("School or work", []), what = field("Assignment or task"), due = field("Due date", "date");
-  const row = el("div", { className: "row" });
-  row.append(what, due, button("Add", () => {
-    if (!what.value.trim()) return what.focus();
-    items.push({ what: what.value.trim(), due: due.value }); items.sort((a, b) => (a.due || "9").localeCompare(b.due || "9")); save(); openCard("School or work");
-  }));
-  box.append(row);
-  const midnight = new Date(new Date().toDateString());
-  items.forEach((item, i) => {
-    let when = "no due date";
-    if (item.due) {
-      const n = Math.round((new Date(item.due + "T00:00") - midnight) / 864e5);
-      when = n < 0 ? "overdue" : n === 0 ? "due today" : n === 1 ? "due tomorrow" : n + " days left";
-    }
-    const line = el("div", { className: "row index" });
-    line.append(el("span", { textContent: item.what + ": " + when }), button("Done", () => { items.splice(i, 1); save(); openCard("School or work"); }));
-    box.append(line);
-  });
-}
-function chores(box) {
-  const items = store("Home and chores", []), name = field("New chore");
-  const row = el("div", { className: "row" });
-  row.append(name, button("Add", () => {
-    if (!name.value.trim()) return name.focus();
-    items.push({ name: name.value.trim() }); save(); openCard("Home and chores");
-  }));
-  box.append(row);
-  items.forEach((c, i) => {
-    const check = el("input", { type: "checkbox", checked: !!c.done });
-    check.onchange = () => { c.done = check.checked; save(); openCard("Home and chores"); };
-    const label = el("label", { className: "row" + (c.done ? " done" : "") });
-    label.style.flex = "1"; label.append(check, el("span", { textContent: c.name }));
-    const line = el("div", { className: "row" });
-    line.append(label, remover(() => { items.splice(i, 1); save(); openCard("Home and chores"); }));
-    box.append(line);
-  });
-  box.append(button("Uncheck all for a new week", () => { items.forEach(c => c.done = false); save(); openCard("Home and chores"); }));
+  if (t) {
+    ["For", "Against", "Evidence and sources", "Rebuttals"].forEach(k =>
+      prep.append(el("p", { textContent: k }), writeBox(t[k], k, v => t[k] = v)));
+    prep.append(remover(() => { topics.splice(topic, 1); topic = 0; save(); openCard("Debate"); }));
+  }
+  box.append(prep);
 }
 const layouts = {
   "Recipe ideas": b => cardBox(b, "Recipe ideas", "Recipe name", ["Ingredients", "Instructions"]),
   "Sewing ideas": b => cardBox(b, "Sewing ideas", "Project name", ["Fabric and supplies", "Measurements and steps"], ["Idea", "Cutting", "Sewing", "Finished"]),
   "Workout plans": b => weekPlan(b, "Workout plans", "Plan or rest day"),
   "Art": b => pictures(b, store("My art", {}), 700, true),
-  "Debate prep": debate, "School or work": school, "Home and chores": chores
+  "Debate": debate
 };
 function openCard(name) {
   const box = $("life"); box.textContent = ""; box.className = "";
@@ -707,7 +692,6 @@ function show(name) {
 pages.forEach(p => $("nav").append(button(p, () => show(p))));
 $("date").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 setInterval(() => { if (new Date().toDateString() !== day) location.reload(); }, 60000); // new day, fresh page
-list($("todos"), data.todos, "Add a to-do");
 showGoal(); showGoals(); openBook("bullet"); show("Today");
 
 /* ---- backup and restore ---- */
