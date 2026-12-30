@@ -91,6 +91,29 @@ button.on{background:#4c0519;color:#fff}
 .mood.art img{width:180px}
 .mood.art input{width:180px}
 .mood{margin:12px 0}
+.paper{width:100%;touch-action:none;border:3px solid #4c0519;background:#fff}
+.graph svg{width:100%;max-width:560px}
+.bingo{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px}
+.bingo button,.bingo textarea{aspect-ratio:1;min-width:0;min-height:0;width:100%;padding:3px;font-size:14px;line-height:1.15;border:2px solid var(--accent);border-radius:4px;background:var(--paper);overflow:hidden;position:relative}
+.bingo .crossed::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:56px;color:#c2185b}
+.wake{display:grid;grid-template-columns:64px auto 1fr auto 82px;gap:8px;align-items:center;margin-bottom:8px}
+.wake input{width:100%;border:0;padding:0;background:transparent;accent-color:#4c0519}
+.wake .unset{opacity:.35}
+.paper{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bingo .crossed::after{content:"X";font:68px "Permanent Marker",cursive;color:#6e0620;opacity:.85;transform:rotate(-6deg)}
+.wake{grid-template-columns:56px auto 1fr auto 132px;font-size:16px;gap:12px}
+.track{position:relative;height:36px;touch-action:none;cursor:pointer}
+.track::before{content:"";position:absolute;left:0;right:0;top:16px;height:4px;background:var(--accent);border-radius:4px}
+.track .ball{position:absolute;top:6px;width:24px;height:24px;min-width:0;padding:0;margin-left:-12px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px #0006}
+.ball.bed{background:#f06292}
+.ball.wake{display:block;background:#4c0519;margin-bottom:0}
+.ball.unset{opacity:.35}
+.night{display:grid;grid-template-columns:44px 1fr 44px;column-gap:22px;align-items:center;text-align:center;margin-bottom:12px}
+.night span{grid-column:1/-1;text-align:left}
+.track{height:48px}
+.track::before{top:21px;height:6px}
+.track .ball{top:7px;width:34px;height:34px;margin-left:-17px}
+[id="My Life"]{transform:none}
 </style>
 </head>
 <body>
@@ -248,7 +271,9 @@ function list(box, items, hint, changed = () => {}) {
   items.forEach((item, i) => {
     const row = el("div", { className: "row" + (item.done ? " done" : "") });
     const check = el("input", { type: "checkbox", checked: item.done, ariaLabel: item.text });
-    check.onchange = () => { item.done = check.checked; item.doneOn = item.done ? day : ""; redo(); };
+    check.onchange = () => { item.done = check.checked; item.doneOn = item.done ? day : "";
+      if (items === data.todos || items === data.lists["To-do list"]) logDone(item);
+      redo(); };
     const del = button("×", () => { items.splice(i, 1); redo(); });
     del.ariaLabel = "Delete " + item.text;
     row.append(check, el("span", { textContent: item.text }), del);
@@ -302,12 +327,53 @@ $("week").value = today.goal || "";
 $("week").oninput = e => { today.goal = e.target.value; save(); };
 $("wkMore").onclick = () => { today.done = Math.min(today.steps, today.done + 1); save(); showGoal(); };
 $("wkLess").onclick = () => { today.done = Math.max(0, today.done - 1); save(); showGoal(); };
+function logDone(item) {
+  const info = dayData(day);
+  info.did = (info.did || []).filter(t => t !== item.text);
+  if (item.done) info.did.push(item.text);
+}
+// checked-off tasks leave the next day (the diary keeps a record)
+function clearFinished() {
+  const stays = item => {
+    if (!item.done) return true;
+    item.doneOn ||= day;
+    if (item.doneOn === day) return true;
+    const info = dayData(item.doneOn);
+    if (!(info.did ||= []).includes(item.text)) info.did.push(item.text);
+    return false;
+  };
+  data.todos = data.todos.filter(stays);
+  if (data.lists["To-do list"]) data.lists["To-do list"] = data.lists["To-do list"].filter(stays);
+  save();
+}
+// what happened on a day, filled in from the rest of the planner
+function daySummary(date, info) {
+  const lines = [];
+  if (info.goal) lines.push("Goal: " + info.goal + " (" + Math.round((info.done || 0) / (info.steps || 5) * 100) + "%)");
+  const events = data.events[date.toDateString()] || [];
+  if (events.length) lines.push("Schedule: " + events.map(e => e.text + (e.done ? " ✓" : "")).join(", "));
+  if (info.did?.length) lines.push("Finished: " + info.did.join(", "));
+  const habits = data.habitList.list.filter(h => info.habits[h.id]).map(h => h.name);
+  if (habits.length) lines.push("Habits: " + habits.join(", "));
+  if (info.mood && info.mood !== "none") lines.push("Mood: " + info.mood);
+  if (info.bed != null) lines.push("Fell asleep: " + clock(info.bed));
+  if (info.wake != null) lines.push("Woke up: " + clock(info.wake));
+  if (info.bullets) lines.push("Little moment: " + info.bullets);
+  const box = el("div", { className: lines.length ? "index" : "" });
+  lines.forEach(t => box.append(el("p", { textContent: t })));
+  return box;
+}
+// sleep is stored as hours after 9 PM
+function clock(n) {
+  const mins = (21 * 60 + n * 60) % 1440, h = Math.floor(mins / 60);
+  return (h % 12 || 12) + ":" + String(mins % 60).padStart(2, "0") + (h < 12 ? " AM" : " PM");
+}
 function showTodos() {
   const box = $("todos"); box.textContent = "";
   // from My Life: everything unfinished, plus what was crossed off today
   (data.lists["To-do list"] || []).filter(i => !i.done || i.doneOn === day).forEach(item => {
     const check = el("input", { type: "checkbox", checked: !!item.done });
-    check.onchange = () => { item.done = check.checked; item.doneOn = item.done ? day : ""; save(); showTodos(); };
+    check.onchange = () => { item.done = check.checked; item.doneOn = item.done ? day : ""; logDone(item); save(); showTodos(); };
     const row = el("label", { className: "row" + (item.done ? " done" : "") });
     row.append(check, el("span", { textContent: item.text })); box.append(row);
   });
@@ -397,24 +463,52 @@ function bulletPage(box) {
     });
     sheet.append(moodRow, key);
     title("Sleep");
-    const hours = ["9", "10", "11", "12", "1", "2", "3", "4", "5", "6", "7", "8"];
-    const names = ["9 PM", "10 PM", "11 PM", "12 AM", "1 AM", "2 AM", "3 AM", "4 AM", "5 AM", "6 AM", "7 AM", "8 AM", "9 AM"];
-    const heading = el("div", { className: "sleep" });
-    heading.append(el("span"), ...hours.map(h => el("small", { textContent: h })));
-    sheet.append(heading);
     infos.forEach((info, i) => {
-      const row = el("div", { className: "sleep" });
-      const total = (info.slept || []).filter(Boolean).length;
-      row.append(el("span", { textContent: short(dates[i]) + (total ? " (" + total + "h)" : "") }));
-      hours.forEach((_, h) => {
-        const b = square(names[h] + " to " + names[h + 1] + ", " + short(dates[i]), info.slept?.[h] ? "#f06292" : "", () => {
-          info.slept ||= Array(12).fill(false); info.slept[h] = !info.slept[h]; redraw();
-        });
-        b.ariaPressed = !!info.slept?.[h];
-        row.append(b);
+      const row = el("div", { className: "night" }), track = el("div", { className: "track" }), from = el("b"), to = el("b");
+      const plain = n => n == null ? "9" : clock(n).replace(/ [AP]M/, "");
+      const balls = [["bed", "Fell asleep", 1], ["wake", "Woke up", 10]].map(([key, label, start]) => {
+        const ball = el("button", { className: "ball " + key });
+        ball.setAttribute("role", "slider");
+        track.append(ball);
+        return { key, label, start, ball };
       });
+      const at = b => info[b.key] ?? b.start;
+      const draw = () => {
+        balls.forEach(b => {
+          b.ball.style.left = at(b) / 12 * 100 + "%";
+          b.ball.classList.toggle("unset", info[b.key] == null);
+          b.ball.setAttribute("aria-label", b.label + ", " + short(dates[i]));
+          b.ball.setAttribute("aria-valuetext", info[b.key] == null ? "not set" : clock(info[b.key]));
+        });
+        from.textContent = plain(info.bed); to.textContent = plain(info.wake);
+      };
+      // the sleep ball can't pass the wake ball
+      const move = (b, value) => {
+        const [bed, wake] = balls;
+        const low = b === wake ? info.bed ?? 0 : 0, high = b === bed ? info.wake ?? 12 : 12;
+        info[b.key] = Math.min(high, Math.max(low, Math.round(value * 2) / 2));
+        draw(); save();
+      };
+      let held = null;
+      const value = e => { const r = track.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 12; };
+      track.onpointerdown = e => {
+        const v = value(e), [bed, wake] = balls;
+        held = Math.abs(v - at(bed)) < Math.abs(v - at(wake)) || (at(bed) === at(wake) && v < at(bed)) ? bed : wake;
+        track.setPointerCapture(e.pointerId); move(held, v);
+      };
+      track.onpointermove = e => { if (held) move(held, value(e)); };
+      track.onpointerup = track.onpointercancel = () => held = null;
+      balls.forEach(b => b.ball.onkeydown = e => {
+        const step = { ArrowLeft: -.5, ArrowRight: .5 }[e.key];
+        if (step) { e.preventDefault(); move(b, at(b) + step); }
+      });
+      draw();
+      row.append(el("span", { textContent: short(dates[i]) }), from, track, to);
       sheet.append(row);
     });
+    const legend = el("p");
+    [["#f06292", "asleep"], ["#4c0519", "awake"]].forEach(([c, t]) => { const dot = el("i", { className: "key" }); dot.style.background = c; legend.append(dot, " " + t + "  "); });
+    sheet.append(legend);
     title("Little moments");
     infos.forEach((info, i) => {
       const t = el("input", { value: info.bullets || "", ariaLabel: "Moment from " + short(dates[i]) });
@@ -436,7 +530,7 @@ function openBook(name) {
     const move = n => { diaryDate.setDate(diaryDate.getDate() + n); openBook("diary"); };
     const nav = el("div", { className: "row" });
     nav.append(button("←", () => move(-1)), el("span", { textContent: nice(diaryDate) }), button("→", () => move(1)));
-    box.append(nav, writeBox(info.journal, "Dear diary…", v => info.journal = v));
+    box.append(nav, daySummary(diaryDate, info), writeBox(info.journal, "Dear diary…", v => info.journal = v));
     pictures(box, info, 500);
     return;
   }
@@ -467,7 +561,7 @@ document.querySelectorAll(".spine").forEach(b => b.onclick = () => {
 $("putBack").onclick = showShelf;
 
 /* ---- My Life: add or rename cards here ---- */
-const cards = ["To-do list", "TBR", "Topics to learn", "Recipe ideas", "Workout plans", "Sewing ideas", "Debate", "Art"];
+const cards = ["To-do list", "TBR", "Topics to learn", "Recipe ideas", "Workout plans", "Sewing ideas", "Debate", "Art", "Handwriting", "Bingo"];
 function showLife() {
   const box = $("life"); box.textContent = "";
   box.className = "tiles";
@@ -501,7 +595,7 @@ function cardBox(box, name, titleHint, parts, statuses) {
       const body = writeBox(item[part], part, v => item[part] = v);
       d.append(el("p", { textContent: part }), body);
     });
-    if (name === "Sewing ideas") pictures(d, item, 500);
+    if (name === "Recipe ideas") pictures(d, item, 500);
     d.append(remover(() => { items.splice(i, 1); save(); openCard(name); }));
     box.append(d);
   });
@@ -540,9 +634,93 @@ function debate(box) {
   }
   box.append(prep);
 }
+let sewOpen = false;
+function sewing(box) {
+  const finished = store("Finished pieces", {});
+  store("Sewing ideas", []).forEach(i => { if (i.pics?.length) { (finished.pics ||= []).push(...i.pics); delete i.pics; save(); } });
+  box.append(el("p", { textContent: "Finished pieces" }));
+  pictures(box, finished, 600, true);
+  const ideas = el("details", { open: sewOpen });
+  ideas.ontoggle = () => sewOpen = ideas.open;
+  ideas.append(el("summary", { textContent: "Ideas" }));
+  cardBox(ideas, "Sewing ideas", "Project name", ["Fabric and supplies", "Measurements and steps"], ["Idea", "Cutting", "Sewing", "Finished"]);
+  box.append(ideas);
+}
+function handwriting(box) {
+  const c = el("canvas", { width: 900, height: 600, className: "paper" }), g = c.getContext("2d");
+  const words = field("Words to trace"), saved = store("Handwriting", {});
+  const clear = () => {
+    g.fillStyle = "#fff"; g.fillRect(0, 0, 900, 600);
+    g.fillStyle = "#e7a9bb"; for (let y = 100; y < 600; y += 100) g.fillRect(0, y, 900, 2);
+    g.fillStyle = "#e3c4cc"; g.font = '64px "Shadows Into Light Two", sans-serif'; g.fillText(words.value, 30, 95, 840);
+  };
+  let last = null, rect = null;
+  // nudge = how far left the ink lands, in screen pixels
+  saved.nudge ??= 14;
+  const spot = e => [(e.clientX - rect.left - c.clientLeft - saved.nudge) * 900 / c.clientWidth, (e.clientY - rect.top - c.clientTop) * 600 / c.clientHeight];
+  // stop the iPad from treating quick pencil strokes as scrolling, selecting or Scribble
+  ["touchstart", "touchmove", "touchend"].forEach(t => c.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  const line = (from, to, pressure) => {
+    g.lineWidth = 2 + (pressure || .5) * 4;
+    g.beginPath(); g.moveTo(...from); g.lineTo(...to); g.stroke();
+  };
+  c.onpointerdown = e => {
+    if (e.pointerType === "touch") return;
+    e.preventDefault(); c.setPointerCapture(e.pointerId); rect = c.getBoundingClientRect();
+    g.strokeStyle = "#4c0519"; g.lineCap = "round";
+    last = spot(e); line(last, last, e.pressure);      // draws dots too
+  };
+  c.onpointermove = e => {
+    if (!last || e.pointerType === "touch") return;
+    const points = e.getCoalescedEvents?.() || [];
+    (points.length ? points : [e]).forEach(p => { const next = spot(p); line(last, next, p.pressure); last = next; });
+  };
+  c.onpointerup = c.onpointercancel = () => last = null;
+  words.oninput = clear;
+  const row = el("div", { className: "row" });
+  row.append(words, button("Clear", clear), button("← Ink", () => { saved.nudge += 6; save(); }), button("Ink →", () => { saved.nudge -= 6; save(); }), button("Save page", async () => {
+    (saved.pics ||= []).push(await keep(c.toDataURL("image/jpeg", .7)));
+    if (!save()) saved.pics.pop();
+    openCard("Handwriting");
+  }));
+  clear(); box.append(row, c);
+  document.fonts.load('64px "Shadows Into Light Two"').then(() => { if (!last) clear(); });
+  // put a picture back in the writing box; pictures to trace are faded
+  const bring = async (src, strength) => {
+    const img = new Image(); img.src = src; await img.decode();
+    clear();
+    const k = Math.min(900 / img.width, 600 / img.height), w = img.width * k, h = img.height * k;
+    g.globalAlpha = strength; g.drawImage(img, (900 - w) / 2, (600 - h) / 2, w, h); g.globalAlpha = 1;
+    c.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+  box.append(el("p", { textContent: "Saved pages" }));
+  pictures(box, saved, 900, false, { noAdd: true, pick: src => bring(src, 1) });
+  box.append(el("p", { textContent: "Trace a picture" }));
+  pictures(box, store("Trace pictures", {}), 900, false, { pick: src => bring(src, .35) });
+}
+let bingoEdit = false;
+function bingo(box) {
+  const card = store("Bingo", { text: Array(25).fill(""), x: [] });
+  const editing = bingoEdit || !card.text.some(Boolean);
+  const grid = el("div", { className: "bingo" });
+  card.text.forEach((text, i) => {
+    if (editing) {
+      const t = el("textarea", { value: text, ariaLabel: "Square " + (i + 1) });
+      t.oninput = () => { card.text[i] = t.value; bingoEdit = true; save(); };
+      grid.append(t);
+    } else {
+      const b = button(text, () => { card.x[i] = !card.x[i]; save(); openCard("Bingo"); });
+      if (card.x[i]) b.className = "crossed";
+      b.ariaPressed = !!card.x[i];
+      grid.append(b);
+    }
+  });
+  box.append(button(editing ? "Done writing" : "Edit squares", () => { bingoEdit = !editing; openCard("Bingo"); }), grid);
+}
 const layouts = {
+  "Handwriting": handwriting, "Bingo": bingo,
   "Recipe ideas": b => cardBox(b, "Recipe ideas", "Recipe name", ["Ingredients", "Instructions"]),
-  "Sewing ideas": b => cardBox(b, "Sewing ideas", "Project name", ["Fabric and supplies", "Measurements and steps"], ["Idea", "Cutting", "Sewing", "Finished"]),
+  "Sewing ideas": sewing,
   "Workout plans": b => weekPlan(b, "Workout plans", "Plan or rest day"),
   "Art": b => pictures(b, store("My art", {}), 700, true),
   "Debate": debate
@@ -577,7 +755,7 @@ function picker(text, label, onFile) {
   return wrap;
 }
 // an "add a picture" area for any entry; art also gets captions
-function pictures(box, owner, size, captions) {
+function pictures(box, owner, size, captions, opts = {}) {
   const holder = el("div");
   const draw = () => {
     holder.textContent = "";
@@ -589,9 +767,16 @@ function pictures(box, owner, size, captions) {
         draw();
       } catch (e) { note.textContent = unreadable; }
     }), note, wall);
+    if (opts.noAdd) holder.firstChild.remove();
     (owner.pics || []).forEach((src, i) => {
       const fig = el("div");
       fig.append(el("img", { src, alt: owner.titles?.[i] || "Added picture" }));
+      if (opts.pick) {                                  // tap a picture to bring it back
+        const img = fig.firstChild;
+        img.style.cursor = "pointer"; img.tabIndex = 0;
+        img.onclick = () => opts.pick(src);
+        img.onkeydown = e => { if (e.key === "Enter") opts.pick(src); };
+      }
       if (captions) {
         const t = el("input", { value: owner.titles?.[i] || "", placeholder: "Title", ariaLabel: "Title of this piece" });
         t.oninput = () => { (owner.titles ||= [])[i] = t.value; save(); };
@@ -657,6 +842,7 @@ function drawMaking() {
 
 /* ---- Goals ---- */
 function showGoals() {
+  data.goals.sort((a, b) => b.done / b.steps - a.done / a.steps);
   $("goals").textContent = "";
   data.goals.forEach((g, i) => {
     const box = el("div", { style: "margin-top:18px" });
@@ -684,7 +870,7 @@ function show(name) {
   pages.forEach(p => $(p).hidden = p !== name);
   [...$("nav").children].forEach(b => b.setAttribute("aria-current", b.textContent === name ? "page" : "false"));
   if (name === "Today") showToday();
-  if (name === "Calendar") drawCalendar();
+  if (name === "Calendar") { picked = new Date(); drawCalendar(); }
   if (name === "My Life") showLife();
   if (name === "Journals") showShelf();
   if (name === "90 Days") drawMaking();
@@ -692,7 +878,7 @@ function show(name) {
 pages.forEach(p => $("nav").append(button(p, () => show(p))));
 $("date").textContent = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 setInterval(() => { if (new Date().toDateString() !== day) location.reload(); }, 60000); // new day, fresh page
-showGoal(); showGoals(); openBook("bullet"); show("Today");
+clearFinished(); showGoal(); showGoals(); openBook("bullet"); show("Today");
 
 /* ---- backup and restore ---- */
 const backupNote = text => $("backupNote").textContent = text;
